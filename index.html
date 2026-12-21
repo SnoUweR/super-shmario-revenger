@@ -29,6 +29,30 @@
   };
   window.addEventListener("load", () => {
     const player = window.RufflePlayer.newest().createPlayer();
+    const gameKeys = new Map([
+      ["KeyA", "a"],
+      ["KeyD", "d"],
+      ["KeyJ", "j"],
+      ["KeyM", "m"],
+      ["KeyO", "o"],
+      ["KeyR", "r"],
+      ["KeyS", "s"],
+      ["KeyW", "w"],
+      ["KeyZ", "z"],
+    ]);
+
+    // фикс того, что если пытаемся нажать эти хоткеи не на английской раскладке, то игра их не принимает
+    const normalizeGameKey = (event) => {
+      const key = gameKeys.get(event.code);
+      if (key && event.key.toLowerCase() !== key) {
+        Object.defineProperty(event, "key", {
+          value: event.shiftKey ? key.toUpperCase() : key,
+          configurable: true,
+        });
+      }
+    };
+    player.addEventListener("keydown", normalizeGameKey, true);
+    player.addEventListener("keyup", normalizeGameKey, true);
     document.getElementById("game").appendChild(player);
     player.ruffle().load({ url: "game.swf", base: "./" });
   });
